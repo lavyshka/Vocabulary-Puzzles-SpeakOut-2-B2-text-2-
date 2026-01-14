@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocabulary Puzzle: Guess the Missing Word</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #f5576c);
+            background-size: 400% 400%;
+            animation: gradientBG 20s ease infinite;
+            color: #2d3436;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 3.2rem;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #667eea, #f5576c);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: #636e72;
+            font-size: 1.3rem;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+
+        .task-instruction {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            padding: 40px;
+            margin: 0 auto 50px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            max-width: 1000px;
+        }
+
+        .task-instruction h2 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-size: 2rem;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .word-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .word-item {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 16px 28px;
+            border-radius: 16px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .word-item:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.6);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .instruction-text {
+            text-align: center;
+            color: #555;
+            line-height: 1.7;
+            font-size: 1.2rem;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 2px dashed rgba(102, 126, 234, 0.3);
+        }
+
+        .instruction-text strong {
+            color: #f5576c;
+            font-weight: 700;
+        }
+
+        .spidergrams-container {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        /* Modern Card Design */
+        .puzzle-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            padding: 50px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.2);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .puzzle-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #667eea, #f5576c, #f093fb);
+        }
+
+        .puzzle-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 35px 80px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Part of Speech Badge with Hint on same line */
+        .pos-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .pos-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.4);
+            border: 2px solid white;
+            white-space: nowrap;
+        }
+
+        .pos-hint {
+            font-size: 1.3rem;
+            color: #2c3e50;
+            line-height: 1.5;
+            font-style: italic;
+            flex: 1;
+            min-width: 300px;
+        }
+
+        /* Grid Layout for Collocations */
+        .collocations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .collocation-item {
+            background: white;
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .collocation-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            border-color: #667eea;
+            background: linear-gradient(135deg, #f8f9ff, #fff8f9);
+        }
+
+        .collocation-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(to bottom, #667eea, #f5576c);
+        }
+
+        .collocation-word {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .collocation-word::before {
+            content: '•';
+            color: #667eea;
+            font-size: 2.5rem;
+        }
+
+        .example-sentence {
+            font-size: 1.2rem;
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f8f9ff;
+            border-radius: 12px;
+            border-left: 4px solid #764ba2;
+        }
+
+        .blank {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            margin: 0 4px;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+        }
+
+        .translation {
+            font-size: 1rem;
+            color: #636e72;
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            padding-left: 10px;
+            border-left: 3px solid transparent;
+        }
+
+        .collocation-item:hover .translation {
+            opacity: 1;
+            max-height: 100px;
+            color: #f5576c;
+            font-weight: 600;
+            margin-top: 10px;
+            padding-left: 15px;
+            border-left-color: #f5576c;
+        }
+
+        /* Answer Reveal Area */
+        .answer-section {
+            margin-top: 40px;
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(245, 87, 108, 0.1));
+            border-radius: 20px;
+            border: 2px dashed rgba(102, 126, 234, 0.3);
+        }
+
+        .reveal-button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 16px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .reveal-button:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.6);
+            background: linear-gradient(135deg, #764ba2, #f5576c);
+        }
+
+        .reveal-button i {
+            font-size: 1.5rem;
+        }
+
+        .hidden-answer {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #f5576c;
+            margin-top: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            text-shadow: 3px 3px 0 rgba(102, 126, 234, 0.2);
+            letter-spacing: 1px;
+        }
+
+        .reveal-button.active + .hidden-answer {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .footer {
+            margin-top: 80px;
+            text-align: center;
+            color: white;
+            font-size: 1rem;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            width: 100%;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        .check-all-button {
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+            color: white;
+            border: none;
+            padding: 20px 45px;
+            border-radius: 16px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 30px rgba(76, 175, 80, 0.4);
+            margin-top: 40px;
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .check-all-button:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(76, 175, 80, 0.6);
+            background: linear-gradient(135deg, #2E7D32, #1B5E20);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .collocations-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .puzzle-card {
+                padding: 30px;
+            }
+            
+            .collocation-word {
+                font-size: 1.5rem;
+            }
+            
+            .example-sentence {
+                font-size: 1.1rem;
+            }
+            
+            .word-item {
+                font-size: 1.2rem;
+                padding: 14px 22px;
+            }
+            
+            .pos-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .pos-hint {
+                min-width: 100%;
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 20px 15px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .puzzle-card {
+                padding: 25px;
+            }
+            
+            .collocation-item {
+                padding: 20px;
+            }
+            
+            .reveal-button, .check-all-button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Vocabulary Puzzle Challenge</h1>
+            <p class="subtitle">Guess the missing word in each set of collocations. Hover over words to see translations!</p>
+        </div>
+
+        <div class="task-instruction">
+            <h2>Your 5 Vocabulary Puzzles</h2>
+            <p class="instruction-text">Each puzzle below contains common word combinations (collocations) for one of these words:</p>
+            
+            <div class="word-list">
+                <div class="word-item">unsupported</div>
+                <div class="word-item">harsh</div>
+                <div class="word-item">exhausting</div>
+                <div class="word-item">rewarding</div>
+                <div class="word-item">undertake</div>
+            </div>
+            
+            <p class="instruction-text">
+                <strong>How to play:</strong> Read the example sentences with blanks (<span class="blank">_____</span>). 
+                Based on the patterns, guess which word fits all the blanks. 
+                Click "Reveal Answer" to check if you're right!
+            </p>
+        </div>
+
+        <div class="spidergrams-container" id="puzzlesContainer">
+            <!-- Puzzles will be generated by JavaScript -->
+        </div>
+
+        <div class="footer">
+            <button class="check-all-button" id="checkAllButton">
+                <i class="fas fa-bolt"></i> Reveal All Answers
+            </button>
+            <p style="margin-top: 30px;">Interactive Vocabulary Exercise • Learn Natural English Collocations</p>
+        </div>
+    </div>
+
+    <script>
+        // Data for each vocabulary puzzle
+        const puzzlesData = [
+            {
+                id: 1,
+                centralWord: "unsupported",
+                partOfSpeech: "adjective",
+                hint: "A word describing theories or feelings without evidence",
+                collocations: [
+                    {
+                        word: "claim",
+                        translation: "утверждение",
+                        example: "His <span class='blank'>_____</span> claim was quickly dismissed by the experts."
+                    },
+                    {
+                        word: "argument", 
+                        translation: "аргумент",
+                        example: "She made an <span class='blank'>_____</span> argument that failed to convince anyone."
+                    },
+                    {
+                        word: "theory",
+                        translation: "теория",
+                        example: "The <span class='blank'>_____</span> theory lacked any scientific basis."
+                    },
+                    {
+                        word: "allegation",
+                        translation: "обвинение",
+                        example: "The police investigated the <span class='blank'>_____</span> allegation but found no evidence."
+                    },
+                    {
+                        word: "hypothesis",
+                        translation: "гипотеза",
+                        example: "His research was based on an <span class='blank'>_____</span> hypothesis."
+                    },
+                    {
+                        word: "feeling",
+                        translation: "чувство",
+                        example: "She had an <span class='blank'>_____</span> feeling of anxiety without knowing why."
+                    },
+                    {
+                        word: "statement",
+                        translation: "заявление",
+                        example: "The politician's <span class='blank'>_____</span> statement was criticized by fact-checkers."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                centralWord: "harsh",
+                partOfSpeech: "adjective",
+                hint: "A word describing difficult conditions or severe criticism",
+                collocations: [
+                    {
+                        word: "conditions",
+                        translation: "условия",
+                        example: "The refugees lived in <span class='blank'>_____</span> conditions during the winter."
+                    },
+                    {
+                        word: "reality",
+                        translation: "реальность",
+                        example: "He had to face the <span class='blank'>_____</span> reality of his financial situation."
+                    },
+                    {
+                        word: "words",
+                        translation: "слова",
+                        example: "Her <span class='blank'>_____</span> words left him feeling hurt and upset."
+                    },
+                    {
+                        word: "criticism",
+                        translation: "критика",
+                        example: "The manager's <span class='blank'>_____</span> criticism demoralized the entire team."
+                    },
+                    {
+                        word: "winter",
+                        translation: "зима",
+                        example: "The <span class='blank'>_____</span> winter made it impossible to travel."
+                    },
+                    {
+                        word: "truth",
+                        translation: "правда",
+                        example: "Sometimes the <span class='blank'>_____</span> truth is difficult to accept."
+                    },
+                    {
+                        word: "punishment",
+                        translation: "наказание",
+                        example: "The judge gave a <span class='blank'>_____</span> punishment to set an example."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                centralWord: "exhausting",
+                partOfSpeech: "adjective",
+                hint: "A word describing things that make you very tired",
+                collocations: [
+                    {
+                        word: "work",
+                        translation: "работа",
+                        example: "After an <span class='blank'>_____</span> work day, she just wanted to sleep."
+                    },
+                    {
+                        word: "day",
+                        translation: "день",
+                        example: "It was an <span class='blank'>_____</span> day filled with back-to-back meetings."
+                    },
+                    {
+                        word: "journey",
+                        translation: "путешествие",
+                        example: "The 24-hour flight was an <span class='blank'>_____</span> journey."
+                    },
+                    {
+                        word: "schedule",
+                        translation: "график",
+                        example: "Her <span class='blank'>_____</span> schedule left no time for relaxation."
+                    },
+                    {
+                        word: "process",
+                        translation: "процесс",
+                        example: "Getting a visa was an <span class='blank'>_____</span> process with many documents."
+                    },
+                    {
+                        word: "task",
+                        translation: "задача",
+                        example: "Cleaning the entire house alone was an <span class='blank'>_____</span> task."
+                    },
+                    {
+                        word: "experience",
+                        translation: "опыт",
+                        example: "Running a marathon was the most <span class='blank'>_____</span> experience of his life."
+                    }
+                ]
+            },
+            {
+                id: 4,
+                centralWord: "rewarding",
+                partOfSpeech: "adjective",
+                hint: "A word describing satisfying experiences or achievements",
+                collocations: [
+                    {
+                        word: "experience",
+                        translation: "опыт",
+                        example: "Volunteering abroad was a <span class='blank'>_____</span> experience for her."
+                    },
+                    {
+                        word: "career",
+                        translation: "карьера",
+                        example: "Teaching has been a <span class='blank'>_____</span> career despite the challenges."
+                    },
+                    {
+                        word: "job",
+                        translation: "работа",
+                        example: "Helping others is a very <span class='blank'>_____</span> job."
+                    },
+                    {
+                        word: "relationship",
+                        translation: "отношения",
+                        example: "They have a <span class='blank'>_____</span> relationship built on mutual respect."
+                    },
+                    {
+                        word: "feeling",
+                        translation: "чувство",
+                        example: "Finishing the project gave him a <span class='blank'>_____</span> feeling of accomplishment."
+                    },
+                    {
+                        word: "work",
+                        translation: "работа",
+                        example: "Creative work can be very <span class='blank'>_____</span> even when challenging."
+                    },
+                    {
+                        word: "partnership",
+                        translation: "партнёрство",
+                        example: "Their business partnership proved to be very <span class='blank'>_____</span> for both sides."
+                    }
+                ]
+            },
+            {
+                id: 5,
+                centralWord: "undertake",
+                partOfSpeech: "verb",
+                hint: "A word describing things you can start or commit to",
+                collocations: [
+                    {
+                        word: "task",
+                        translation: "задачу",
+                        example: "She agreed to <span class='blank'>_____</span> the difficult task of organizing the event."
+                    },
+                    {
+                        word: "project",
+                        translation: "проект",
+                        example: "The company decided to <span class='blank'>_____</span> a new environmental project."
+                    },
+                    {
+                        word: "journey",
+                        translation: "путешествие",
+                        example: "They were about to <span class='blank'>_____</span> a long journey across the continent."
+                    },
+                    {
+                        word: "responsibility",
+                        translation: "ответственность",
+                        example: "He was ready to <span class='blank'>_____</span> the responsibility of leading the team."
+                    },
+                    {
+                        word: "study",
+                        translation: "исследование",
+                        example: "The university will <span class='blank'>_____</span> a study on climate change effects."
+                    },
+                    {
+                        word: "mission",
+                        translation: "миссию",
+                        example: "The soldiers were prepared to <span class='blank'>_____</span> a dangerous mission."
+                    },
+                    {
+                        word: "initiative",
+                        translation: "инициативу",
+                        example: "The community decided to <span class='blank'>_____</span> a recycling initiative."
+                    }
+                ]
+            }
+        ];
+
+        // Function to create a puzzle card
+        function createPuzzleCard(data) {
+            const card = document.createElement('div');
+            card.className = 'puzzle-card';
+            card.dataset.word = data.centralWord;
+            card.dataset.id = data.id;
+            
+            const cardHTML = `
+                <div class="pos-header">
+                    <div class="pos-badge">${data.partOfSpeech.toUpperCase()}</div>
+                    <div class="pos-hint">${data.hint}</div>
+                </div>
+                
+                <div class="collocations-grid" id="collocations-${data.id}">
+                    <!-- Collocations will be added by JavaScript -->
+                </div>
+                
+                <div class="answer-section">
+                    <button class="reveal-button" data-id="${data.id}">
+                        <i class="fas fa-lightbulb"></i> Reveal Answer
+                    </button>
+                    <div class="hidden-answer" id="answer-${data.id}">
+                        ${data.centralWord}
+                    </div>
+                </div>
+            `;
+            
+            card.innerHTML = cardHTML;
+            return card;
+        }
+
+        // Function to populate collocations
+        function populateCollocations(data) {
+            const container = document.getElementById(`collocations-${data.id}`);
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            data.collocations.forEach(collocation => {
+                const item = document.createElement('div');
+                item.className = 'collocation-item';
+                
+                item.innerHTML = `
+                    <div class="collocation-word">${collocation.word}</div>
+                    <div class="example-sentence">${collocation.example}</div>
+                    <div class="translation">${collocation.translation}</div>
+                `;
+                
+                container.appendChild(item);
+            });
+        }
+
+        // Initialize all puzzles when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            const container = document.getElementById('puzzlesContainer');
+            
+            // Shuffle the puzzles for more challenge
+            const shuffledData = [...puzzlesData].sort(() => Math.random() - 0.5);
+            
+            // Create a puzzle card for each word
+            shuffledData.forEach((data) => {
+                const card = createPuzzleCard(data);
+                container.appendChild(card);
+                
+                // Populate collocations after a short delay
+                setTimeout(() => {
+                    populateCollocations(data);
+                }, 100);
+            });
+            
+            // Add event listeners to reveal buttons
+            document.querySelectorAll('.reveal-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    const id = this.dataset.id;
+                    const answerElement = document.getElementById(`answer-${id}`);
+                    
+                    // Toggle active state
+                    this.classList.toggle('active');
+                    
+                    // If already revealed, hide it
+                    if (answerElement.style.opacity === '1') {
+                        answerElement.style.opacity = '0';
+                        answerElement.style.transform = 'translateY(20px)';
+                        this.innerHTML = '<i class="fas fa-lightbulb"></i> Reveal Answer';
+                    } else {
+                        // Reveal answer
+                        answerElement.style.opacity = '1';
+                        answerElement.style.transform = 'translateY(0)';
+                        this.innerHTML = '<i class="fas fa-eye-slash"></i> Hide Answer';
+                    }
+                });
+            });
+            
+            // Check all button functionality
+            const checkAllButton = document.getElementById('checkAllButton');
+            checkAllButton.addEventListener('click', function() {
+                const allAnswerButtons = document.querySelectorAll('.reveal-button');
+                const allAnswers = document.querySelectorAll('.hidden-answer');
+                
+                // Show all answers
+                allAnswers.forEach(answer => {
+                    answer.style.opacity = '1';
+                    answer.style.transform = 'translateY(0)';
+                });
+                
+                // Update all buttons
+                allAnswerButtons.forEach(button => {
+                    button.classList.add('active');
+                    button.innerHTML = '<i class="fas fa-eye-slash"></i> Hide Answer';
+                });
+                
+                // Update main button
+                this.innerHTML = '<i class="fas fa-check"></i> All Answers Revealed';
+                this.style.background = 'linear-gradient(135deg, #f5576c, #d32f2f)';
+                
+                // Reset after 5 seconds
+                setTimeout(() => {
+                    allAnswers.forEach(answer => {
+                        answer.style.opacity = '0';
+                        answer.style.transform = 'translateY(20px)';
+                    });
+                    
+                    allAnswerButtons.forEach(button => {
+                        button.classList.remove('active');
+                        button.innerHTML = '<i class="fas fa-lightbulb"></i> Reveal Answer';
+                    });
+                    
+                    this.innerHTML = '<i class="fas fa-bolt"></i> Reveal All Answers';
+                    this.style.background = 'linear-gradient(135deg, #4CAF50, #2E7D32)';
+                }, 5000);
+            });
+        });
+    </script>
+</body>
+</html>
